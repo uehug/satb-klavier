@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>SATB Klavier Tool</title>
+<style>
+body { font-family: Arial; text-align:center; }
+.piano { display:flex; justify-content:center; margin-top:20px; }
+.key {
+  width:40px; height:180px;
+  margin:1px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  cursor:pointer;
+  font-size:10px;
+}
+</style>
+</head>
+<body>
+
+<h2>SATB Klavier Tool</h2>
+
+<div class="piano" id="piano"></div>
+
+<script>
+const notes = [
+["E3",164.81],["F3",174.61],["G3",196],
+["A3",220],["B3",246.94],
+["C4",261.63],["D4",293.66],["E4",329.63],
+["F4",349.23],["G4",392],["A4",440],
+["B4",493.88],["C5",523.25],["D5",587.33],
+["E5",659.25],["F5",698.46],["G5",783.99],
+["A5",880],["B5",987.77],["C6",1046.5]
+];
+
+const ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+function play(f){
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.frequency.value = f;
+  o.connect(g); g.connect(ctx.destination);
+  g.gain.setValueAtTime(0.2, ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+1);
+  o.start(); o.stop(ctx.currentTime+1);
+}
+
+function rainbow(i,total){
+  return `hsl(${i/total*360},90%,60%)`;
+}
+
+const piano = document.getElementById("piano");
+
+notes.forEach((n,i)=>{
+  const key = document.createElement("div");
+  key.className="key";
+  key.style.background = rainbow(i, notes.length);
+  key.innerHTML = n[0];
+  key.onclick=()=>play(n[1]);
+  piano.appendChild(key);
+});
+</script>
+
+</body>
+</html>
